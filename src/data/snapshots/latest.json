@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "snap-2026-12-19T21-30Z",
+  "generated_at_utc": "2026-12-19T21:30:00Z",
+  "ttl_seconds": 86400,
+  "mode": "cached_snapshot",
+  "coverage_summary": {
+    "ingested_source_languages": ["zh-CN", "zh-TW", "ru", "ja", "pt-BR", "ko"],
+    "expanded_source_languages": ["en", "es", "fr"],
+    "advisory_output_languages": ["en", "zu", "ve"]
+  },
+  "playbooks": [
+    {
+      "playbook_id": "pb-2026-041",
+      "title_en": "Cross-Border Investment Lure with Instant-Rail Mule Handoff",
+      "status": "verified",
+      "recovery_scam_flag": true,
+      "confidence": {
+        "score": 0.91,
+        "tier": "high",
+        "verification_state": "corroborated"
+      },
+      "origin": {
+        "primary_language": "zh-CN",
+        "source_name": "杀猪盘 (Pig Butchering) & 165 打詐儀錶板 Pattern Corpus",
+        "region_code": "CN"
+      },
+      "corridor_mapping": {
+        "regional_lag_days": 21,
+        "target_regions": ["TW", "BR", "ZA"]
+      },
+      "indicators": [
+        "fake trading dashboard",
+        "release fee",
+        "tax fee",
+        "instant payment",
+        "pix",
+        "recovery agent"
+      ],
+      "translations": {
+        "en": {
+          "summary": "Operators build trust over chat apps before routing victims to cloned trading portals, then demand upfront tax or release fees followed by fake recovery services.",
+          "consumer_brief": "Never pay a fee to unlock profits or recover frozen funds."
+        },
+        "zu": {
+          "summary": "Abakhohlisi bakha ukwethembana ezinhlelweni zokuxoxa ngaphambi kokukuyisa kumawebhusayithi omgunyathi okutshala imali, bese befuna izimali zokukhulula imali.",
+          "consumer_brief": "Ungalokothi ukhokhe imali ukuze uvule inzuzo noma ubuyise imali evalekile."
+        },
+        "ve": {
+          "summary": "Vhathu vha vhufhura vha thoma nga u fhata fulufhelo kha zwiko zwa u davhidzana vha tshi ya vha ni isa kha dziwebusaiti dza mazwifhi dza u vhetshela tshelede.",
+          "consumer_brief": "Ni songo badela tshelede ya u thoma u itela u bvisa mvelelo kana u wana tshelede yo valwaho."
+        }
+      }
+    },
+    {
+      "playbook_id": "pb-2026-042",
+      "title_en": "Authority Impersonation Voice-Phishing & Remote-Access Takeover",
+      "status": "verified",
+      "recovery_scam_flag": false,
+      "confidence": {
+        "score": 0.86,
+        "tier": "high",
+        "verification_state": "corroborated"
+      },
+      "origin": {
+        "primary_language": "ko",
+        "source_name": "보이스피싱 수법 & F6 Fraud Matrix Advisories",
+        "region_code": "KR"
+      },
+      "corridor_mapping": {
+        "regional_lag_days": 14,
+        "target_regions": ["KR", "RU", "ZA"]
+      },
+      "indicators": [
+        "prosecutor",
+        "safe account",
+        "remote access",
+        "anydesk",
+        "one-time password",
+        "otp",
+        "frozen account"
+      ],
+      "translations": {
+        "en": {
+          "summary": "Callers pose as bank fraud teams or law enforcement claiming your account is compromised, then pressure you to install remote-control apps or move funds to a 'safe account'.",
+          "consumer_brief": "Banks and police never ask for OTPs or transfers to a safe account."
+        },
+        "zu": {
+          "summary": "Abashaya ucingo bazenza abasebenzi basebhange noma amaphoyisa bethi i-akhawunti yakho isengozini, bese bekucela ukuthi ufake izinhlelo zokuphatha ifoni noma udlulisele imali kwenye i-akhawunti.",
+          "consumer_brief": "Amabhange namaphoyisa awaceli i-OTP noma ukuthi uthumele imali ku-akhawunti ephephile."
+        },
+        "ve": {
+          "summary": "Vha rwa luṱingo vha tshi ḓiita vhashumi vha bannga kana mapholisa vha ri akhaunthu yaṋu i khou tshinyadziwa, vha humbela uri ni dzhenise app ya u langa founu.",
+          "consumer_brief": "Dzi bannga na mapholisa a vha humbeli OTP kana uri ni rumele tshelede kha akhaunthu nthswa."
+        }
+      }
+    },
+    {
+      "playbook_id": "pb-2026-043",
+      "title_en": "Urgent Parcel/Customs SMS Lure with Cloned Card-Harvesting Portal",
+      "status": "emerging",
+      "recovery_scam_flag": false,
+      "confidence": {
+        "score": 0.72,
+        "tier": "medium",
+        "verification_state": "analyst_triage"
+      },
+      "origin": {
+        "primary_language": "ja",
+        "source_name": "フィッシング対策協議会 & golpe do Pix Alert Feeds",
+        "region_code": "JP"
+      },
+      "corridor_mapping": {
+        "regional_lag_days": 9,
+        "target_regions": ["JP", "BR", "ES", "ZA"]
+      },
+      "indicators": [
+        "delivery suspended",
+        "customs fee",
+        "shortened link",
+        "verify address",
+        "card expired",
+        "pix"
+      ],
+      "translations": {
+        "en": {
+          "summary": "SMS alerts claim a parcel is held at customs or a delivery failed, linking to a mobile-first spoofed portal that harvests card numbers and banking credentials.",
+          "consumer_brief": "Type the courier's official web address directly instead of tapping SMS links."
+        },
+        "zu": {
+          "summary": "Imiyalezo ye-SMS ithi iphasela lakho libambeke emngceleni, bese ikunika isixhumanisi sewebhusayithi yomgunyathi eseba imininingwane yekhadi lakho.",
+          "consumer_brief": "Vula iwebhusayithi esemthethweni yenkampani yokuthumela impahla ngokuqondile esikhundleni sokuchofoza izixhumanisi ze-SMS."
+        },
+        "ve": {
+          "summary": "Milatho ya SMS i ri phakhedzhi yaṋu yo imiswa, ya ni nea link ya webusaiti ya mazwifhi ine ya tswa zwidodombedzwa zwa garata yaṋu.",
+          "consumer_brief": "Vulani webusaiti ya ndeme ya khamphani ya zwipakhedzhi nga inwi mune ni songo tou panya link ya SMS."
+        }
+      }
+    }
+  ]
+}
