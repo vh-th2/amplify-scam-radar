@@ -212,3 +212,69 @@ article > div > span:not(.badge) {
     align-items: flex-start;
   }
 }
+
+/* Summary stats strip */
+.stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.9rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.stat-signal {
+  color: var(--accent-signal);
+}
+
+.stat-alert {
+  color: #ff6b6b;
+}
+
+/* Sandbox utility buttons */
+.btn-secondary,
+.btn-ghost {
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 7px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-secondary {
+  background: var(--accent-signal-soft);
+  color: var(--accent-signal);
+  border: 1px solid var(--accent-signal-border);
+}
+
+.btn-secondary:hover {
+  background: rgba(126, 214, 255, 0.22);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.btn-ghost:hover {
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
+}

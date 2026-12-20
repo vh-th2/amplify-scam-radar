@@ -48,9 +48,46 @@ export function App() {
       />
 
       <section style={{ display: 'grid', gap: '1rem' }}>
-        {filteredPlaybooks.map((pb) => (
-          <PlaybookCard key={pb.playbook_id} playbook={pb} lang={lang} />
-        ))}
+        {filteredPlaybooks.length > 0 ? (
+          filteredPlaybooks.map((pb) => (
+            <PlaybookCard key={pb.playbook_id} playbook={pb} lang={lang} />
+          ))
+        ) : (
+          <div
+            style={{
+              background: 'var(--bg-surface)',
+              border: '1px dashed var(--border-subtle)',
+              borderRadius: 10,
+              padding: '1.5rem',
+              textAlign: 'center',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <p style={{ margin: '0 0 0.75rem' }}>
+              No playbooks match <code>{search || tierFilter}</code>.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setTierFilter('all');
+              }}
+              style={{
+                background: 'var(--accent-signal-soft)',
+                color: 'var(--accent-signal)',
+                border: '1px solid var(--accent-signal-border)',
+                borderRadius: 8,
+                padding: '0.45rem 0.9rem',
+                fontFamily: 'inherit',
+                fontSize: '0.875rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
       </section>
     </main>
   );
