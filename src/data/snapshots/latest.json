@@ -114,13 +114,17 @@
         "regional_lag_days": 9,
         "target_regions": ["JP", "BR", "ES", "ZA"]
       },
-      "indicators": [
+     "indicators": [
         "delivery suspended",
+        "out for delivery",
+        "complete the delivery",
+        "payment of",
         "customs fee",
         "shortened link",
         "verify address",
         "card expired",
-        "pix"
+        "pix",
+        "parcel"
       ],
       "translations": {
         "en": {
@@ -137,5 +141,6 @@
         }
       }
     }
+    
   ]
 }
