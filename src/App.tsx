@@ -193,9 +193,18 @@ export function App() {
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
                 <h3 style={{ margin: 0 }}>{pb.title_en}</h3>
-                <span style={{ fontSize: '0.85rem', whiteSpace: 'nowrap' }}>
+                <div className="badge-row">
+                <span
+                  className={`badge ${
+                    pb.confidence.tier === 'high' ? 'badge-high' : 'badge-medium'
+                  }`}
+                >
                   {pb.confidence.tier.toUpperCase()} ({Math.round(pb.confidence.score * 100)}%)
                 </span>
+                {pb.recovery_scam_flag && (
+                  <span className="badge badge-risk">RECOVERY SCAM</span>
+                )}
+              </div>
               </div>
               <p style={{ fontSize: '0.85rem', opacity: 0.85, margin: '0.35rem 0' }}>
                 Origin: <strong>{pb.origin.primary_language}</strong> ({pb.origin.source_name}) ·

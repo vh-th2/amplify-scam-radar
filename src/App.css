@@ -1,19 +1,21 @@
 :root {
   color-scheme: dark;
-  --bg-page: #0b1120;
-  --bg-surface: #111827;
-  --bg-elevated: #1e293b;
-  --border-subtle: #283548;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --accent-teal: #14b8a6;
-  --accent-teal-soft: rgba(20, 184, 166, 0.14);
-  --badge-high: #10b981;
-  --badge-high-soft: rgba(16, 185, 129, 0.14);
+  --bg-page: #0f111a;
+  --bg-surface: #161a28;
+  --bg-elevated: #1e2436;
+  --border-subtle: #293147;
+  --text-primary: #f5f7fa;
+  --text-secondary: #9aa3b2;
+  --text-muted: #6c7382;
+  --accent-signal: #7ed6ff;
+  --accent-signal-soft: rgba(126, 214, 255, 0.14);
+  --accent-signal-border: rgba(126, 214, 255, 0.35);
+  --accent-alert: #d62828;
+  --accent-alert-soft: rgba(214, 40, 40, 0.16);
+  --accent-alert-border: rgba(214, 40, 40, 0.45);
   --badge-med: #f59e0b;
   --badge-med-soft: rgba(245, 158, 11, 0.14);
-  --badge-risk: #f43f5e;
-  --badge-risk-soft: rgba(244, 63, 94, 0.14);
+  --badge-med-border: rgba(245, 158, 11, 0.38);
 }
 
 * {
@@ -51,14 +53,15 @@ header {
   padding: 0.9rem 1.2rem;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-left: 4px solid var(--accent-teal);
+  border-left: 4px solid var(--accent-signal);
   border-radius: 10px;
   margin-bottom: 1.5rem;
   font-size: 0.875rem;
+  color: var(--text-secondary);
 }
 
 header strong {
-  color: #ffffff;
+  color: var(--text-primary);
   font-size: 1rem;
   letter-spacing: -0.01em;
 }
@@ -67,18 +70,18 @@ code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.84em;
   background: var(--bg-elevated);
-  color: #5eead4;
+  color: var(--accent-signal);
   padding: 0.15rem 0.4rem;
   border-radius: 5px;
   border: 1px solid var(--border-subtle);
 }
 
-/* Card sections (TriageSandbox + Playbook cards) */
+/* TriageSandbox section */
 section > h2 {
   margin: 0 0 0.75rem;
   font-size: 1.05rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 main > section:first-of-type {
@@ -117,8 +120,8 @@ textarea:focus,
 input[type='search']:focus,
 select:focus {
   outline: none;
-  border-color: var(--accent-teal);
-  box-shadow: 0 0 0 3px var(--accent-teal-soft);
+  border-color: var(--accent-signal);
+  box-shadow: 0 0 0 3px var(--accent-signal-soft);
 }
 
 /* Playbook cards */
@@ -131,14 +134,14 @@ article {
 }
 
 article:hover {
-  border-color: var(--accent-teal);
+  border-color: var(--accent-signal);
   transform: translateY(-1px);
 }
 
 article h3 {
   margin: 0;
   font-size: 1.05rem;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 article p {
@@ -149,16 +152,53 @@ article p strong {
   color: var(--text-primary);
 }
 
-/* Confidence badge in card header */
-article > div > span {
+/* Badges (confidence tiers + recovery-scam flag) */
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.badge {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  padding: 0.25rem 0.6rem;
+  letter-spacing: 0.02em;
+  padding: 0.22rem 0.6rem;
   border-radius: 999px;
-  background: var(--accent-teal-soft);
-  color: #5eead4;
-  border: 1px solid rgba(20, 184, 166, 0.35);
+  white-space: nowrap;
+  height: fit-content;
+}
+
+.badge-high {
+  background: var(--accent-signal-soft);
+  color: var(--accent-signal);
+  border: 1px solid var(--accent-signal-border);
+}
+
+.badge-medium {
+  background: var(--badge-med-soft);
+  color: var(--badge-med);
+  border: 1px solid var(--badge-med-border);
+}
+
+.badge-risk {
+  background: var(--accent-alert-soft);
+  color: #ff6b6b;
+  border: 1px solid var(--accent-alert-border);
+}
+
+/* Fallback for the existing inline badge span in PlaybookCard */
+article > div > span:not(.badge) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent-signal-soft);
+  color: var(--accent-signal);
+  border: 1px solid var(--accent-signal-border);
   height: fit-content;
 }
 
