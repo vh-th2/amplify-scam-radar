@@ -15,19 +15,57 @@ export function TriageSandbox({ playbooks }: TriageSandboxProps) {
 
   const triageResult = useMemo(() => {
     const scrub = scrubPii(rawMessage);
-    const normalized = scrub.scrubbedText.toLowerCase();
+    const scrubbedText =
+      (scrub as { scrubbedText?: string; text?: string }).scrubbedText ??
+      (scrub as { text?: string }).text ??
+      rawMessage;
+
+    const normalizedRaw = rawMessage.toLowerCase().replace(/\s+/g, ' ').trim();
+    const normalizedScrubbed = scrubbedText.toLowerCase().replace(/\s+/g, ' ').trim();
+
+    const urlHosts = (rawMessage.match(/https?:\/\/([^\s/]+)/gi) ?? []).map((u) =>
+      u.replace(/^https?:\/\//i, '').split('/')[0].toLowerCase()
+    );
 
     const matches = playbooks
       .map((pb) => {
-        const hitIndicators = pb.indicators.filter((ind) =>
-          normalized.includes(ind.toLowerCase())
-        );
-        return { playbook: pb, hitIndicators };
-      })
-      .filter((entry) => entry.hitIndicators.length > 0)
-      .sort((a, b) => b.hitIndicators.length - a.hitIndicators.length);
+        const phraseHits = pb.indicators.filter((ind) => {
+          const needle = ind.toLowerCase().replace(/\s+/g, ' ').trim();
+          return (
+            normalizedScrubbed.includes(needle) ||
+            normalizedRaw.includes(needle) ||
+            urlHosts.some((host) => host.includes(needle))
+          );
+        });
 
-    return { scrub, matches };
+        // Secondary token overlap for SMS phrasing variations (e.g., "delivery", "fee", "otp", "bank")
+        const tokens = new Set(
+          `${normalizedScrubbed} ${urlHosts.join(' ')}`
+            .replace(/[^a-z0-9.\s]/g, ' ')
+            .split(/\s+/)
+            .filter((t) => t.length >= 3)
+        );
+
+        const indicatorTokens = pb.indicators.flatMap((ind) =>
+          ind
+            .toLowerCase()
+            .split(/\s+/)
+            .filter((t) => t.length >= 3)
+        );
+
+        const tokenHits = Array.from(new Set(indicatorTokens)).filter((tok) =>
+          tokens.has(tok)
+        );
+
+        const hitIndicators = phraseHits.length > 0 ? phraseHits : tokenHits;
+        const score = phraseHits.length * 3 + tokenHits.length;
+
+        return { playbook: pb, hitIndicators, score, isExact: phraseHits.length > 0 };
+      })
+      .filter((entry) => entry.score >= 2)
+      .sort((a, b) => b.score - a.score);
+
+    return { scrub: { ...scrub, scrubbedText }, matches };
   }, [rawMessage, playbooks]);
 
   async function handleCopy() {

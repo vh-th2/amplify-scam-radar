@@ -114,7 +114,7 @@
         "regional_lag_days": 9,
         "target_regions": ["JP", "BR", "ES", "ZA"]
       },
-     "indicators": [
+      "indicators": [
         "delivery suspended",
         "out for delivery",
         "complete the delivery",
