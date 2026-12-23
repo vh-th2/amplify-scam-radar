@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import snapshotData from './data/snapshots/latest.json';
 import { SnapshotStatusBar } from './components/SnapshotStatusBar';
 import { TriageSandbox } from './components/TriageSandbox';
+import { LinkRedirectSandbox } from './components/LinkRedirectSandbox';
 import { RadarFilters } from './components/RadarFilters';
 import { PlaybookCard } from './components/PlaybookCard';
 import type { AdvisoryLang, Playbook } from './types/playbook';
@@ -37,6 +38,8 @@ export function App() {
       />
 
       <TriageSandbox playbooks={playbooks} />
+
+      <LinkRedirectSandbox />
 
       <RadarFilters
         search={search}
