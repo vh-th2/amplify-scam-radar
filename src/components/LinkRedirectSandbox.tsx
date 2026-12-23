@@ -45,6 +45,31 @@ function defangUrl(raw: string): string {
     .replace(/\./g, '[.]');
 }
 
+const REDIRECT_PARAMS = [
+  'url', 'redirect', 'redirect_to', 'redirect_uri', 'next', 'target',
+  'dest', 'destination', 'r', 'u', 'return', 'return_url', 'continue', 'go',
+];
+
+function inspectRedirectParams(parsed: URL, outerHost: string): string[] {
+  const findings: string[] = [];
+  for (const [key, value] of parsed.searchParams.entries()) {
+    const paramName = key.toLowerCase();
+    if (!REDIRECT_PARAMS.includes(paramName)) continue;
+    findings.push(`Redirect query parameter (${paramName})`);
+    try {
+      const decoded = decodeURIComponent(value).trim();
+      const target = new URL(decoded.startsWith('http') ? decoded : `https://${decoded}`);
+      const targetHost = target.hostname.toLowerCase();
+      if (targetHost && targetHost !== outerHost && !targetHost.endsWith(`.${outerHost}`)) {
+        findings.push(`Cross-origin redirect target (${targetHost})`);
+      }
+    } catch {
+      findings.push(`Encoded/unparsed redirect target in ?${paramName}`);
+    }
+  }
+  return Array.from(new Set(findings));
+}
+
 function analyzeUrlClientSide(rawInput: string) {
   const trimmed = rawInput.trim();
   const flags: string[] = [];
@@ -61,6 +86,8 @@ function analyzeUrlClientSide(rawInput: string) {
     if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) flags.push('IP-literal host');
     if (parsed.username || parsed.password) flags.push('Embedded credentials in URL');
     if (host.split('.').length >= 4) flags.push('Deep subdomain chain');
+    if (/\/redirect\/\d+/i.test(parsed.pathname)) flags.push('Path-based redirect chain');
+    flags.push(...inspectRedirectParams(parsed, host));
   } catch {
     flags.push('Malformed or incomplete URL');
   }
