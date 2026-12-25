@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Minimal serverless deployment for vigil-hop-proxy with CORS and throttling.
+
+Parameters:
+  AllowedOrigins:
+    Type: String
+    Default: '*'
+    Description: Comma-separated origins allowed by HTTP API CORS (lock to your Amplify domain in prod).
+  ThrottleBurstLimit:
+    Type: Number
+    Default: 20
+  ThrottleRateLimit:
+    Type: Number
+    Default: 10
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 15
+    MemorySize: 256
+    Architectures:
+      - x86_64
+
+Resources:
+  HopProxyApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigins
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: !Ref ThrottleBurstLimit
+        ThrottlingRateLimit: !Ref ThrottleRateLimit
+
+  HopProxyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: vigil-hop-proxy
+      CodeUri: dist/
+      Handler: handler.handler
+      Events:
+        GetHop:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HopProxyApi
+            Path: /hop
+            Method: GET
+        PostHop:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HopProxyApi
+            Path: /hop
+            Method: POST
+
+Outputs:
+  HopProxyEndpoint:
+    Description: Invoke URL for the /hop route
+    Value: !Sub 'https://${HopProxyApi}.execute-api.${AWS::Region}.amazonaws.com/hop'

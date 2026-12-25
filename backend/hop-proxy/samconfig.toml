@@ -1,0 +1,10 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "vigil-hop-proxy-stack"
+region = "af-south-1"
+confirm_changeset = true
+fail_on_empty_changeset = false
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "AllowedOrigins=\"https://main.dftgxgr0uuf7o.amplifyapp.com\" AlertEmail=\"vhuthufranciscr@gmail.com\" ThrottleBurstLimit=\"20\" ThrottleRateLimit=\"10\""
