@@ -14,6 +14,35 @@ interface FixtureChain {
   hops: RedirectHop[];
 }
 
+interface ProxyHop {
+  step: number;
+  url?: string;
+  defangedUrl: string;
+  status: number | string;
+  note: string;
+}
+
+interface ProxyInspectResponse {
+  // Live vigil-hop-proxy contract
+  finalStatus?: number;
+  hopCount?: number;
+  chain?: string[];
+  // Optional/legacy shapes if a caller passes them
+  hops?: ProxyHop[];
+  flags?: string[];
+  truncated?: boolean;
+  enrichment?: { status: 'skipped' | 'cached' | 'ok' };
+  error?: string;
+  message?: string;
+}
+
+const DEFAULT_HOP_PROXY_URL =
+  'https://0hzm7fg1he.execute-api.af-south-1.amazonaws.com/hop';
+
+const HOP_PROXY_URL = (
+  import.meta.env.VITE_HOP_PROXY_URL ?? DEFAULT_HOP_PROXY_URL
+).trim();
+
 const FIXTURE_CHAINS: FixtureChain[] = [
   {
     id: 'parcel-shorturl',
@@ -95,6 +124,20 @@ function analyzeUrlClientSide(rawInput: string) {
   return { valid, host, defanged: trimmed ? defangUrl(trimmed) : '', flags };
 }
 
+function normalizeProxyHops(data: ProxyInspectResponse): ProxyHop[] {
+  if (Array.isArray(data.hops) && data.hops.length > 0) {
+    return data.hops;
+  }
+  if (!Array.isArray(data.chain)) return [];
+  const lastIndex = data.chain.length - 1;
+  return data.chain.map((defangedUrl, idx) => ({
+    step: idx + 1,
+    defangedUrl,
+    status: idx === lastIndex && typeof data.finalStatus === 'number' ? data.finalStatus : 'hop',
+    note: idx === lastIndex ? 'Final destination' : 'Redirect hop',
+  }));
+}
+
 interface LinkRedirectSandboxProps {
   initialUrl?: string;
 }
@@ -104,6 +147,11 @@ export function LinkRedirectSandbox({ initialUrl = '' }: LinkRedirectSandboxProp
   const [mode, setMode] = useState<'fixture' | 'proxy'>('fixture');
   const [proxyNotice, setProxyNotice] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
+
+  const [isInspecting, setIsInspecting] = useState<boolean>(false);
+  const [proxyHops, setProxyHops] = useState<ProxyHop[]>([]);
+  const [proxyFlags, setProxyFlags] = useState<string[]>([]);
+  const [proxyTruncated, setProxyTruncated] = useState<boolean>(false);
 
   const analysis = useMemo(() => analyzeUrlClientSide(urlInput), [urlInput]);
 
@@ -126,12 +174,71 @@ export function LinkRedirectSandbox({ initialUrl = '' }: LinkRedirectSandboxProp
     }
   }
 
-  function handleInspect() {
+  async function handleInspect() {
     if (mode === 'fixture') {
       setProxyNotice('');
+      setProxyHops([]);
+      setProxyFlags([]);
+      setProxyTruncated(false);
       return;
     }
-    setProxyNotice('Live proxy endpoint is not connected yet. Use Fixture mode for offline demo chains.');
+
+    if (!HOP_PROXY_URL) {
+      setProxyHops([]);
+      setProxyFlags([]);
+      setProxyTruncated(false);
+      setProxyNotice(
+        'Live proxy endpoint is not connected yet. Set VITE_HOP_PROXY_URL or use Fixture mode for offline demo chains.',
+      );
+      return;
+    }
+
+    const trimmedUrl = urlInput.trim();
+    if (!trimmedUrl) {
+      setProxyNotice('Enter a URL before requesting a proxy hop trace.');
+      return;
+    }
+
+    setIsInspecting(true);
+    setProxyNotice('');
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+
+    try {
+      const endpoint = new URL(HOP_PROXY_URL);
+      endpoint.searchParams.set('url', trimmedUrl);
+
+      const res = await fetch(endpoint.toString(), {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+
+      const data = (await res.json()) as ProxyInspectResponse;
+      if (!res.ok) {
+        setProxyHops([]);
+        setProxyFlags([]);
+        setProxyNotice(data.error ?? data.message ?? `Proxy rejected request (HTTP ${res.status}).`);
+        return;
+      }
+
+      setProxyHops(normalizeProxyHops(data));
+      setProxyFlags(Array.isArray(data.flags) ? data.flags : []);
+      setProxyTruncated(Boolean(data.truncated));
+    } catch (err) {
+      setProxyHops([]);
+      setProxyFlags([]);
+      setProxyNotice(
+        err instanceof DOMException && err.name === 'AbortError'
+          ? 'Proxy request timed out after 12s.'
+          : 'Unable to reach the hop proxy. Verify CORS allowlist and endpoint URL.',
+      );
+    } finally {
+      window.clearTimeout(timeoutId);
+      setIsInspecting(false);
+    }
   }
 
   return (
@@ -147,24 +254,58 @@ export function LinkRedirectSandbox({ initialUrl = '' }: LinkRedirectSandboxProp
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
         <h2 style={{ margin: 0 }}>Link &amp; Redirect Inspector (No Live Frame)</h2>
         <div style={{ display: 'flex', gap: '0.4rem' }}>
-          <button type="button" className={mode === 'fixture' ? 'btn-secondary' : 'btn-ghost'} onClick={() => { setMode('fixture'); setProxyNotice(''); }}>
+          <button
+            type="button"
+            className={mode === 'fixture' ? 'btn-secondary' : 'btn-ghost'}
+            onClick={() => {
+              setMode('fixture');
+              setProxyNotice('');
+            }}
+          >
             Fixture mode
           </button>
-          <button type="button" className={mode === 'proxy' ? 'btn-secondary' : 'btn-ghost'} onClick={() => setMode('proxy')}>
+          <button
+            type="button"
+            className={mode === 'proxy' ? 'btn-secondary' : 'btn-ghost'}
+            onClick={() => setMode('proxy')}
+          >
             Proxy mode
           </button>
         </div>
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
-        <input type="search" value={urlInput} onChange={(e) => setUrlInput(e.target.value)} placeholder="Paste a URL (e.g. https://shorturl.at/ghSty)" style={{ flex: '1 1 280px' }} />
-        <button type="button" className="btn-secondary" onClick={handleInspect}>Inspect hops</button>
-        <button type="button" className="btn-ghost" onClick={handleCopyDefanged}>{copied ? 'Defanged copied!' : 'Copy defanged'}</button>
+        <input
+          type="search"
+          value={urlInput}
+          onChange={(e) => setUrlInput(e.target.value)}
+          placeholder="Paste a URL (e.g. https://shorturl.at/ghSty)"
+          style={{ flex: '1 1 280px' }}
+        />
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={isInspecting}
+          onClick={() => void handleInspect()}
+        >
+          {isInspecting ? 'Inspecting...' : 'Inspect hops'}
+        </button>
+        <button type="button" className="btn-ghost" onClick={() => void handleCopyDefanged()}>
+          {copied ? 'Defanged copied!' : 'Copy defanged'}
+        </button>
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.75rem' }}>
         {FIXTURE_CHAINS.map((chain) => (
-          <button key={chain.id} type="button" className="btn-ghost" onClick={() => { setUrlInput(chain.inputUrl); setProxyNotice(''); }}>
+          <button
+            key={chain.id}
+            type="button"
+            className="btn-ghost"
+            onClick={() => {
+              setUrlInput(chain.inputUrl);
+              setProxyNotice('');
+            }}
+          >
             Sample: {chain.label}
           </button>
         ))}
@@ -184,7 +325,34 @@ export function LinkRedirectSandbox({ initialUrl = '' }: LinkRedirectSandboxProp
               <span className="badge badge-high">No structural anomalies</span>
             )}
           </div>
-          {proxyNotice && <p style={{ margin: '0.5rem 0', color: 'var(--badge-med)' }}>{proxyNotice}</p>}
+          {proxyNotice && (
+            <p style={{ margin: '0.5rem 0', color: 'var(--badge-med)' }}>{proxyNotice}</p>
+          )}
+
+          {mode === 'proxy' && proxyHops.length > 0 && (
+            <div style={{ marginTop: '0.65rem' }}>
+              <strong style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                Serverless redirect trace{proxyTruncated ? ' (truncated at hop/guard limit)' : ''}:
+              </strong>
+              <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1.25rem' }}>
+                {proxyHops.map((hop) => (
+                  <li key={hop.step}>
+                    Hop {hop.step} (<code>{hop.status}</code>): <code>{hop.defangedUrl}</code> -{' '}
+                    {hop.note}
+                  </li>
+                ))}
+              </ul>
+              {proxyFlags.length > 0 && (
+                <div className="badge-row" style={{ marginTop: '0.5rem' }}>
+                  {proxyFlags.map((flag) => (
+                    <span key={flag} className="badge badge-risk">
+                      {flag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           {mode === 'fixture' && matchedFixture && (
             <div style={{ marginTop: '0.65rem' }}>
               <strong style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
