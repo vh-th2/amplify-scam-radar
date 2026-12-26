@@ -40,8 +40,8 @@ const DEFAULT_HOP_PROXY_URL =
   'https://0hzm7fg1he.execute-api.af-south-1.amazonaws.com/hop';
 
 const HOP_PROXY_URL = (
-  import.meta.env.VITE_HOP_PROXY_URL ?? DEFAULT_HOP_PROXY_URL
-).trim();
+  import.meta.env.VITE_HOP_PROXY_URL ?? ''
+).trim() || DEFAULT_HOP_PROXY_URL;
 
 const FIXTURE_CHAINS: FixtureChain[] = [
   {
