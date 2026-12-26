@@ -390,7 +390,8 @@ export function LinkRedirectSandbox({ initialUrl = '' }: LinkRedirectSandboxProp
               <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1.25rem' }}>
                 {matchedFixture.hops.map((hop) => (
                   <li key={hop.step}>
-                    Hop {hop.step} (<code>{hop.status}</code>): <code>{hop.url}</code> - {hop.note}
+                   Hop {hop.step} ({hop.status}): <code>{hop.url}</code>
+                   {hop.note ? <span> — {hop.note}</span> : null}
                   </li>
                 ))}
               </ul>
