@@ -44,22 +44,51 @@ const HOP_PROXY_URL = (
 ).trim() || DEFAULT_HOP_PROXY_URL;
 
 const FIXTURE_CHAINS: FixtureChain[] = [
-  {
-    id: 'parcel-shorturl',
-    label: 'Parcel SMS shortener -> lookalike courier',
-    inputUrl: 'https://shorturl.at/ghSty',
+ {
+    id: 'bank-otp-smish',
+    label: 'Bank alert SMS -> OTP harvest portal',
+    inputUrl: 'https://za-secure-alert.example/auth',
     hops: [
-      { step: 1, url: 'https://shorturl.at/ghSty', status: 302, note: 'Public URL shortener' },
-      { step: 2, url: 'https://courier-pay-za[.]example/fee', status: 200, note: 'Brand-lookalike portal (fixture)' },
+      { step: 1, url: 'https://za-secure-alert.example/auth', status: 302, note: 'Smishing lure domain' },
+      { step: 2, url: 'https://sso-verify-relay[.]example/session', status: 307, note: 'Redirector gate' },
+      { step: 3, url: 'https://otp-confirm-portal[.]example/login', status: 200, note: 'Credential/OTP harvest lure (fixture)' },
     ],
   },
   {
-    id: 'recovery-redirect',
-    label: 'Recovery agent -> cloned support domain',
-    inputUrl: 'https://bit.ly/3xClaimDemo',
+    id: 'whatsapp-task-scam',
+    label: 'WhatsApp job offer -> upfront deposit desk',
+    inputUrl: 'https://wa-daily-tasks.example/join',
     hops: [
-      { step: 1, url: 'https://bit.ly/3xClaimDemo', status: 301, note: 'Redirect hop' },
-      { step: 2, url: 'https://refund-desk-verify[.]example/login', status: 200, note: 'Credential harvest lure (fixture)' },
+      { step: 1, url: 'https://wa-daily-tasks.example/join', status: 302, note: 'Invite shortlink bounce' },
+      { step: 2, url: 'https://vip-bonus-topup[.]example/deposit', status: 200, note: 'Upfront fee lure (fixture)' },
+    ],
+  },
+  {
+    id: 'meter-disconnect',
+    label: 'Pre-paid meter warning -> fake payment link',
+    inputUrl: 'https://meter-reconnect-za.example/token',
+    hops: [
+      { step: 1, url: 'https://meter-reconnect-za.example/token', status: 301, note: 'Urgency SMS redirect' },
+      { step: 2, url: 'https://instant-eft-clone[.]example/pay', status: 200, note: 'Card/EFT harvest page (fixture)' },
+    ],
+  },
+  {
+    id: 'qr-parking-fine',
+    label: 'QR parking sticker -> card capture',
+    inputUrl: 'https://city-park-qr.example/882',
+    hops: [
+      { step: 1, url: 'https://city-park-qr.example/882', status: 302, note: 'QR target obscures final URL' },
+      { step: 2, url: 'https://fine-settle-portal[.]example/card', status: 200, note: 'Card capture lure (fixture)' },
+    ],
+  },
+  {
+    id: 'crypto-seed-sync',
+    label: 'Wallet migration alert -> seed-phrase trap',
+    inputUrl: 'https://node-wallet-sync.example/restore',
+    hops: [
+      { step: 1, url: 'https://node-wallet-sync.example/restore', status: 302, note: 'Lookalike support email' },
+      { step: 2, url: 'https://wallet-auth-bridge[.]example/verify', status: 307, note: 'Multi-hop obfuscation' },
+      { step: 3, url: 'https://seed-phrase-collect[.]example/import', status: 200, note: 'Recovery phrase trap (fixture)' },
     ],
   },
 ];
