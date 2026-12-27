@@ -19,7 +19,7 @@ export function App() {
         mode={snapshotData.mode}
       />
 
-      <RadarStatsStrip playbooks={playbooks} />
+      <RadarStatsStrip />
 
       <TriageSandbox playbooks={playbooks} />
 
