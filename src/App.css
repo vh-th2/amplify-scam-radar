@@ -38,9 +38,48 @@ body {
 }
 
 main {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 3rem;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 1rem;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+main *,
+main *::before,
+main *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+main code,
+main pre,
+main a,
+.url-wrap,
+.redirect-hop-url {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.filters-row,
+.matrix-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.filters-row > *,
+.matrix-filters > * {
+  flex: 1 1 180px;
+}
+
+main button,
+main input,
+main select {
+  min-height: 42px;
+  max-width: 100%;
 }
 
 /* Status header bar */
@@ -204,12 +243,12 @@ article > div > span:not(.badge) {
 
 @media (max-width: 640px) {
   main {
-    padding: 1rem 0.9rem 2rem;
+    padding: 0.75rem;
   }
 
-  article > div {
-    flex-direction: column;
-    align-items: flex-start;
+ .filters-row > *,
+  .matrix-filters > * {
+    flex: 1 1 100%;
   }
 }
 
