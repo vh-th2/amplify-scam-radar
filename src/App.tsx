@@ -2,10 +2,13 @@
 import snapshotData from './data/snapshots/latest.json';
 import { SnapshotStatusBar } from './components/SnapshotStatusBar';
 import { TriageSandbox } from './components/TriageSandbox';
-import { LinkRedirectSandbox } from './components/LinkRedirectSandbox';
 import { RadarFilters } from './components/RadarFilters';
 import { PlaybookCard } from './components/PlaybookCard';
 import type { AdvisoryLang, Playbook } from './types/playbook';
+import { RadarStatsStrip } from './components/RadarStatsStrip';
+import { LinkRedirectSandbox } from './components/LinkRedirectSandbox';
+import { RegionalScamsMatrix } from './components/RegionalScamsMatrix';
+
 import './App.css';
 
 const playbooks = snapshotData.playbooks as Playbook[];
@@ -37,9 +40,13 @@ export function App() {
         mode={snapshotData.mode}
       />
 
+      <RadarStatsStrip playbooks={playbooks} />
+
       <TriageSandbox playbooks={playbooks} />
 
       <LinkRedirectSandbox />
+
+      <RegionalScamsMatrix />
 
       <RadarFilters
         search={search}
