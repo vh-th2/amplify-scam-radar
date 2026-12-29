@@ -26,3 +26,8 @@ dist-ssr
 # AWS SAM build artifacts
 backend/hop-proxy/.aws-sam/
 .aws-sam/
+
+# Lambda dependencies & build artifacts
+lambda/**/node_modules/
+lambda/**/*.zip
+lambda/analyze-lure-live/
