@@ -31,3 +31,5 @@ backend/hop-proxy/.aws-sam/
 lambda/**/node_modules/
 lambda/**/*.zip
 lambda/analyze-lure-live/
+
+bedrock-policy.json
